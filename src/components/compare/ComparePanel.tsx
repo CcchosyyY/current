@@ -14,7 +14,9 @@ import {
   Tag,
   X,
 } from "lucide-react";
+import LabBackdrop from "@/components/home/LabBackdrop";
 import { AI_MODELS } from "@/lib/constants";
+import { clearComparePrefill, onComparePrefill, readComparePrefill } from "@/lib/compare-prefill";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useToast } from "@/lib/hooks/useToast";
@@ -32,14 +34,14 @@ const SAMPLE_MAX = 8000;
 const MIN_MODELS = 2;
 const MAX_MODELS = 3;
 
-export default function ComparePanel() {
+export default function ComparePanel({ onDiagnose }: { onDiagnose: () => void }) {
   const m = useMessages();
   const { user, isLoading } = useAuth();
 
   return (
     // 양옆 여백: 화면 가장자리의 전환 버튼(SlideTab)과 겹치지 않게
-    <section className="relative h-full w-1/2 overflow-y-auto bg-[#07070C] lg:px-[140px]">
-      <Backdrop />
+    <section className="relative h-full overflow-y-auto bg-[#07070C] lg:px-[140px]">
+      <LabBackdrop />
 
       {/* 제목·입력은 읽기 좋은 폭(max-w-5xl), 결과는 더 넓게(1600px) — CompareFlow가 나눠 쓴다 */}
       <div className="relative mx-auto max-w-[1600px] px-6 pt-10 pb-6">
@@ -54,6 +56,9 @@ export default function ComparePanel() {
           <p className="mt-3 text-sm text-text-secondary">
             {m.compare.heroSub}
           </p>
+          <button onClick={onDiagnose} className="mt-2 text-sm text-primary-light underline-offset-4 hover:underline cursor-pointer">
+            {m.diagnosis.compareLink} →
+          </button>
         </div>
 
         <div className="mt-8">
@@ -67,23 +72,6 @@ export default function ComparePanel() {
         </div>
       </div>
     </section>
-  );
-}
-
-function Backdrop() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute -top-32 left-1/4 h-[420px] w-[420px] rounded-full bg-primary/20 blur-[120px]" />
-      <div className="absolute bottom-0 right-1/4 h-[360px] w-[360px] rounded-full bg-violet-600/20 blur-[120px]" />
-      <div
-        className="absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-    </div>
   );
 }
 
@@ -124,7 +112,8 @@ function CompareFlow() {
   // 같은 샘플로 다시 돌리면 다시 묻지 않는다.
   const [task, setTask] = useState<ResolvedTask | null>(null);
   const [taskSample, setTaskSample] = useState<string | null>(null);
-  const [sample, setSample] = useState("");
+  const [sample, setSample] = useState(readComparePrefill); // 진단에서 넘어왔으면 그 질문으로 시작
+  useEffect(clearComparePrefill, []);
   const [allowed, setAllowed] = useState<CatalogModel[]>([]);
   const [selected, setSelected] = useState<CatalogModel[]>([]);
   const [blind, setBlind] = useState(true);
@@ -133,6 +122,7 @@ function CompareFlow() {
   const [remaining, setRemaining] = useState<number | null>(null);
 
   const [view, setView] = useState<ComparisonView | null>(null);
+  const [editing, setEditing] = useState(false);
   const [runningSince, setRunningSince] = useState<number | null>(null);
   const [classifying, setClassifying] = useState(false);
   const [choosing, setChoosing] = useState(false);
@@ -154,6 +144,24 @@ function CompareFlow() {
   }, [showToast, m]);
 
   const busy = runningSince !== null || choosing;
+
+  // 이 화면이 떠 있는 동안 진단에서 질문이 넘어오면 새 비교로 시작 (실행 중이면 그대로 둔다)
+  useEffect(
+    () =>
+      onComparePrefill(() => {
+        const text = readComparePrefill();
+        clearComparePrefill();
+        if (!text) return;
+        if (busy) {
+          showToast(m.compare.busyPrefill, "info");
+          return;
+        }
+        setSample(text);
+        setView(null);
+        setEditing(false);
+      }),
+    [busy, showToast, m],
+  );
   const canRun =
     sample.trim().length > 0 &&
     sample.length <= SAMPLE_MAX &&
@@ -252,7 +260,6 @@ function CompareFlow() {
   }
 
   // 결과가 있으면 입력을 한 줄 요약으로 접어 결과에 자리를 준다 ("수정"으로 다시 펼침)
-  const [editing, setEditing] = useState(false);
   const formCollapsed = view !== null && !editing;
 
   return (

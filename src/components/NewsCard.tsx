@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
+import ArticleImage from "@/components/ArticleImage";
 import { Bookmark, BookmarkCheck, Share2, Clock } from "lucide-react";
 import type { Article } from "@/lib/types";
 import { AI_MODELS } from "@/lib/constants";
@@ -24,8 +24,9 @@ interface NewsCardProps {
 // Branded fallback shown when a card article has no thumbnail. Fills the same
 // 2:1 header block (using the linked AI model's accent color, or the app blue)
 // so a card without an image keeps the same height and the title/body start at
-// the same place as cards that do have one.
-function ArticlePlaceholder({ article }: { article: Article }) {
+// the same place as cards that do have one. `compact` is the small list
+// thumbnail: logo only, the source name is already in the row.
+function ArticlePlaceholder({ article, compact = false }: { article: Article; compact?: boolean }) {
   const model = article.aiModel
     ? AI_MODELS.find((m) => m.slug === article.aiModel)
     : null;
@@ -36,12 +37,18 @@ function ArticlePlaceholder({ article }: { article: Article }) {
       className="absolute inset-0 flex flex-col items-center justify-center gap-2"
       style={{ background: `linear-gradient(135deg, ${c1}, ${c2})` }}
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/90 shadow-sm">
-        <ArticleLogo article={article} size={26} />
+      <span
+        className={`flex items-center justify-center bg-black/60 shadow-sm ${
+          compact ? "h-9 w-9 rounded-lg" : "h-12 w-12 rounded-xl"
+        }`}
+      >
+        <ArticleLogo article={article} size={compact ? 20 : 26} />
       </span>
-      <span className="max-w-[80%] truncate text-xs font-medium text-white/90">
-        {article.source}
-      </span>
+      {!compact && (
+        <span className="max-w-[80%] truncate text-xs font-medium text-white/90">
+          {article.source}
+        </span>
+      )}
     </div>
   );
 }
@@ -93,19 +100,14 @@ function NewsCardInner({ article, variant = "list" }: NewsCardProps) {
       >
         {/* Image — falls back to a branded placeholder so every card keeps the
             same 2:1 header and the title/body line up across the grid. */}
-        <div className="aspect-[2/1] w-full overflow-hidden relative">
-          {article.imageUrl ? (
-            <Image
-              src={article.imageUrl}
-              alt={article.title}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-          ) : (
-            <ArticlePlaceholder article={article} />
-          )}
-        </div>
+        <ArticleImage
+          src={article.imageUrl}
+          alt={article.title}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover group-hover:scale-105 transition-transform duration-300"
+          wrapperClassName="aspect-[2/1] w-full overflow-hidden relative"
+          fallback={<ArticlePlaceholder article={article} />}
+        />
 
         {/* Content */}
         <div className="p-4">
@@ -185,19 +187,14 @@ function NewsCardInner({ article, variant = "list" }: NewsCardProps) {
         href={`/article/${article.id}`}
         className="group grid overflow-hidden rounded-2xl border border-border-subtle bg-bg-card transition-colors hover:border-border-strong md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
       >
-        <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-auto md:min-h-[220px]">
-          {article.imageUrl ? (
-            <Image
-              src={article.imageUrl}
-              alt={article.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 45vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <ArticlePlaceholder article={article} />
-          )}
-        </div>
+        <ArticleImage
+          src={article.imageUrl}
+          alt={article.title}
+          sizes="(max-width: 768px) 100vw, 45vw"
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          wrapperClassName="relative aspect-[16/9] w-full overflow-hidden md:aspect-auto md:min-h-[220px]"
+          fallback={<ArticlePlaceholder article={article} />}
+        />
         <div className="flex min-w-0 flex-col gap-3 p-5 md:p-6">
           <div className="flex items-center gap-2">
             {article.hotType && <HotBadge type={article.hotType} />}
@@ -233,15 +230,14 @@ function NewsCardInner({ article, variant = "list" }: NewsCardProps) {
       href={`/article/${article.id}`}
       className="group flex items-center gap-4 rounded-xl px-2 py-3 transition-colors hover:bg-bg-surface/50"
     >
-      <div className="relative hidden h-[68px] w-[104px] shrink-0 overflow-hidden rounded-lg bg-bg-surface sm:block">
-        {article.imageUrl ? (
-          <Image src={article.imageUrl} alt="" fill sizes="104px" className="object-cover" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <ArticleLogo article={article} size={24} />
-          </div>
-        )}
-      </div>
+      <ArticleImage
+        src={article.imageUrl}
+        alt=""
+        sizes="104px"
+        className="object-cover"
+        wrapperClassName="relative hidden h-[68px] w-[104px] shrink-0 overflow-hidden rounded-lg bg-bg-surface sm:block"
+        fallback={<ArticlePlaceholder article={article} compact />}
+      />
 
       <div className="min-w-0 flex-1">
         <h3 className="text-base font-medium text-text-primary line-clamp-2 md:line-clamp-1 transition-colors group-hover:text-primary">

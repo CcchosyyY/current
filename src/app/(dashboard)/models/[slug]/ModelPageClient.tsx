@@ -49,7 +49,7 @@ export default function ModelPageClient() {
     <div className="space-y-8">
       {/* ── Slim full-bleed header (breaks out of the main content padding) ── */}
       <section
-        className="-mx-6 -mt-4 px-6 pt-5 pb-6 border-b border-border-subtle md:-mx-10 md:-mt-6 md:px-10 lg:-mx-[130px] lg:-mt-8 lg:px-[130px]"
+        className="-mx-6 -mt-4 px-6 pt-5 pb-6 border-b border-border-subtle md:-mx-10 md:-mt-6 md:px-10 lg:mx-[calc(var(--page-gutter)*-1)] lg:-mt-8 lg:px-(--page-gutter)"
         style={{ background: `linear-gradient(180deg, ${accent}24, transparent)` }}
       >
         <Link

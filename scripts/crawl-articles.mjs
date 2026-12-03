@@ -11,7 +11,7 @@
 //   node scripts/crawl-articles.mjs --backfill --since=2026-08-08
 //       # page back through paginated (WordPress) feeds to recover articles
 //       # published since the given date (e.g. after the cron was down)
-//   node scripts/crawl-articles.mjs --fill-images
+//   node scripts/crawl-articles.mjs --fill-images [--source=OpenAI] [--dry]
 //       # fill image_url on existing DB rows that have none (from og:image)
 //   node scripts/crawl-articles.mjs --detect-hot[=DAYS]
 //       # re-run the Hot pass on DB rows published in the last DAYS (default 3)
@@ -385,9 +385,13 @@ function truncate(s, n) {
   s = (s || "").trim();
   return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, "") + "…";
 }
+// WordPress swaps emoji characters for <img> tags — those are not article photos.
+const EMOJI_IMAGE = /^https?:\/\/s\.w\.org\/images\/core\/emoji\//i;
 function firstImage(html) {
-  const m = String(html || "").match(/<img[^>]+src=["']([^"']+)["']/i);
-  return m ? m[1] : null;
+  for (const m of String(html || "").matchAll(/<img[^>]+src=["']([^"']+)["']/gi)) {
+    if (!EMOJI_IMAGE.test(m[1])) return m[1];
+  }
+  return null;
 }
 
 // Some feeds (TechCrunch, most of MIT TR) ship no image in RSS. Fall back to
@@ -1073,7 +1077,11 @@ async function translateInserted(inserted) {
 
 // Backfill image_url on existing rows that have none.
 async function fillImages() {
-  const res = await sb("articles?select=id,source_url&image_url=is.null&limit=2000");
+  const source = process.argv.find((a) => a.startsWith("--source="))?.slice(9);
+  const res = await sb(
+    "articles?select=id,source_url&image_url=is.null&limit=2000" +
+      (source ? `&source_name=eq.${encodeURIComponent(source)}` : ""),
+  );
   if (!res.ok) throw new Error(`select failed ${res.status}: ${await res.text()}`);
   const missing = await res.json();
   console.log(`Rows without image: ${missing.length}`);

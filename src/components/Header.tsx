@@ -38,9 +38,31 @@ export default function Header() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const navLinks = NAV_LINKS.map((link) => {
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : // 경로 단위로 비교 — "/newsletter"가 "/news"로 잡히지 않게
+                  pathname === link.href || pathname.startsWith(link.href + "/");
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`text-[12px] font-medium transition-colors whitespace-nowrap ${
+                  isActive
+                    ? "text-primary"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                {m.nav[link.key]}
+              </Link>
+            );
+          });
+
   return (
     <>
-      <header className="h-[48px] w-full bg-bg-page border-b border-border-subtle grid grid-cols-3 items-center pl-4 md:pl-6 lg:pl-10 pr-16 md:pr-28 lg:pr-40">
+      <header className="h-[48px] w-full bg-bg-page border-b border-border-subtle flex justify-between lg:grid lg:grid-cols-3 items-center pl-4 md:pl-6 lg:pl-10 pr-4 md:pr-28 lg:pr-40">
         {/* Left: Logo */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 justify-self-start">
           <svg
@@ -62,28 +84,8 @@ export default function Header() {
         </Link>
 
         {/* Center: Navigation */}
-        <nav aria-label="Main navigation" className="flex items-center justify-center gap-4 md:gap-7 translate-x-8">
-          {NAV_LINKS.map((link) => {
-            const isActive =
-              link.href === "/"
-                ? pathname === "/"
-                : // 경로 단위로 비교 — "/newsletter"가 "/news"로 잡히지 않게
-                  pathname === link.href || pathname.startsWith(link.href + "/");
-
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`text-[12px] font-medium transition-colors whitespace-nowrap ${
-                  isActive
-                    ? "text-primary"
-                    : "text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                {m.nav[link.key]}
-              </Link>
-            );
-          })}
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center justify-center gap-7 translate-x-8">
+          {navLinks}
         </nav>
 
         {/* Right: Search, Bell, Avatar */}
@@ -127,6 +129,14 @@ export default function Header() {
           <UserMenu />
         </div>
       </header>
+
+      {/* 좁은 화면: 메뉴를 헤더 아래 한 줄로 (헤더 안에 두면 로고·버튼과 겹친다) */}
+      <nav
+        aria-label="Main navigation"
+        className="flex h-[36px] items-center gap-5 overflow-x-auto border-b border-border-subtle bg-bg-page px-4 lg:hidden"
+      >
+        {navLinks}
+      </nav>
 
       <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
     </>

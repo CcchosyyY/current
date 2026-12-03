@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import ArticleImage from "@/components/ArticleImage";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase/public";
@@ -98,7 +98,7 @@ export default async function ArticleDetailPage({
   const cat = CATEGORIES.find((c) => c.slug === article.category);
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-3xl min-[2000px]:max-w-[900px] mx-auto">
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary transition-colors mb-6"
@@ -145,18 +145,14 @@ export default async function ArticleDetailPage({
         sourceUrl={article.sourceUrl}
       />
 
-      {article.imageUrl && (
-        <div className="w-full aspect-video rounded-xl overflow-hidden mb-8 bg-bg-card border border-border-subtle relative">
-          <Image
-            src={article.imageUrl}
-            alt={article.title}
-            fill
-            sizes="(max-width: 768px) 100vw, 768px"
-            className="object-cover"
-            priority
-          />
-        </div>
-      )}
+      <ArticleImage
+        src={article.imageUrl}
+        alt={article.title}
+        sizes="(max-width: 768px) 100vw, (min-width: 2000px) 900px, 768px"
+        className="object-cover"
+        wrapperClassName="w-full aspect-video rounded-xl overflow-hidden mb-8 bg-bg-card border border-border-subtle relative"
+        priority
+      />
 
       <article className="space-y-5">
         {locale === "ko" && found.ko && (

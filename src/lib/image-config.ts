@@ -45,6 +45,7 @@ export const imageRemotePatterns: ImageHostPattern[] = [
   { protocol: "https", hostname: "www.marktechpost.com" },
   { protocol: "https", hostname: "www.musicbusinessworldwide.com" },
   { protocol: "https", hostname: "images.openai.com" },
+  { protocol: "https", hostname: "cdn.openai.com" },
   { protocol: "https", hostname: "slator.com" },
   { protocol: "https", hostname: "placehold.co" },
 ];
