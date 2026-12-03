@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   ChevronDown,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { AI_MODELS } from "@/lib/constants";
+import { clearComparePrefill, readComparePrefill } from "@/lib/compare-prefill";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useToast } from "@/lib/hooks/useToast";
@@ -54,6 +56,9 @@ export default function ComparePanel() {
           <p className="mt-3 text-sm text-text-secondary">
             {m.compare.heroSub}
           </p>
+          <Link href="/diagnosis" className="mt-2 inline-block text-sm text-primary-light underline-offset-4 hover:underline">
+            {m.diagnosis.compareLink} →
+          </Link>
         </div>
 
         <div className="mt-8">
@@ -124,7 +129,8 @@ function CompareFlow() {
   // 같은 샘플로 다시 돌리면 다시 묻지 않는다.
   const [task, setTask] = useState<ResolvedTask | null>(null);
   const [taskSample, setTaskSample] = useState<string | null>(null);
-  const [sample, setSample] = useState("");
+  const [sample, setSample] = useState(readComparePrefill); // 진단에서 넘어왔으면 그 질문으로 시작
+  useEffect(clearComparePrefill, []);
   const [allowed, setAllowed] = useState<CatalogModel[]>([]);
   const [selected, setSelected] = useState<CatalogModel[]>([]);
   const [blind, setBlind] = useState(true);

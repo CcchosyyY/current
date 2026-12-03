@@ -38,6 +38,7 @@ export const CATEGORIES: Category[] = [
 export const NAV_LINKS = [
   { href: "/", key: "home" },
   { href: "/news", key: "news" },
+  { href: "/diagnosis", key: "diagnosis" },
   { href: "/models", key: "models" },
   { href: "/saved", key: "saved" },
   { href: "/newsletter", key: "newsletter" },
