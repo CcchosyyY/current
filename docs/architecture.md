@@ -5,7 +5,7 @@
 > 그림(UML)은 [`architecture.puml`](./architecture.puml)에 있다. 문서 안의 `[UML-n]`이 그 파일의 다이어그램 번호다.
 > 렌더링된 이미지: [`docs/uml/`](./uml/) — `UML-1_system-context.png` ~ `UML-7_comparison-states.png`
 > 다시 그리기(.puml 수정 후): `docker run --rm -v "$PWD/docs:/data" -v /mnt/c/Windows/Fonts:/usr/share/fonts/win plantuml/plantuml:1.2024.7 -tpng -SdefaultFontName="Malgun Gothic" -o uml /data/architecture.puml`
-> 용어는 도메인 스토리 §9 용어집을 그대로 쓴다.
+> 용어는 도메인 스토리 §11 용어집을 그대로 쓴다.
 > 1단계 구현 순서·API 계약·검증은 [`plan-stage1.md`](./plan-stage1.md).
 
 ---

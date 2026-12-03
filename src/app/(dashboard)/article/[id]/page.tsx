@@ -98,7 +98,7 @@ export default async function ArticleDetailPage({
   const cat = CATEGORIES.find((c) => c.slug === article.category);
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-3xl min-[2000px]:max-w-[900px] mx-auto">
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary transition-colors mb-6"
@@ -148,7 +148,7 @@ export default async function ArticleDetailPage({
       <ArticleImage
         src={article.imageUrl}
         alt={article.title}
-        sizes="(max-width: 768px) 100vw, 768px"
+        sizes="(max-width: 768px) 100vw, (min-width: 2000px) 900px, 768px"
         className="object-cover"
         wrapperClassName="w-full aspect-video rounded-xl overflow-hidden mb-8 bg-bg-card border border-border-subtle relative"
         priority

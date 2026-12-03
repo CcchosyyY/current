@@ -1,0 +1,29 @@
+/* 검은 배경 — --bg 바탕 · --pn 판 · --hv 올렸을 때 · --ln 선 · --tx 글 · --tp 주제 이름 · --mu 흐린 글 · --ac 강조 · --on 강조 위 글 */
+.theme {
+  --bg: #0a0a0a;
+  --pn: #131313;
+  --hv: #20201f;
+  --ln: #2f2e2c;
+  --tx: #efe7d9;
+  --tp: #c9c5be;
+  --mu: #aa9f8e;
+  --ac: #d8a274;
+  --on: #1a120c;
+  color: var(--tx);
+  background: var(--bg);
+}
+
+/* 본문(Markdown)은 어두운 화면용 색을 직접 쓰므로 여기서 덮는다 */
+.body, .body > div { color: var(--tx); }
+.body :is(h3, h4) { color: var(--tx); }
+.body :is(strong, th) { color: #fff6e6; }
+.body blockquote { color: var(--mu); border-color: var(--ac); }
+.body a { color: var(--ac); }
+.body :is(ul, ol) > li::marker { color: var(--ac); }
+.body code { color: #ecb98f; background: var(--hv); }
+.body pre { background: var(--pn); border-color: var(--ln); }
+.body pre code { color: var(--tx); background: transparent; }
+.body div:has(> table) { border-color: var(--ln); background: var(--pn); }
+.body th { background: var(--hv); border-color: var(--ln); }
+.body td { border-color: var(--ln); }
+.body hr { border-color: var(--ln); }

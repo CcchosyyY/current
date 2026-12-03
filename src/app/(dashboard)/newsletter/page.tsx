@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { BellOff, BellRing, Check, Loader2, Mail, X } from "lucide-react";
+import { ArrowRight, BellOff, BellRing, Check, ExternalLink, Lightbulb, Loader2, Mail, X } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useToast } from "@/lib/hooks/useToast";
 import { createClient } from "@/lib/supabase/client";
@@ -12,7 +12,7 @@ import type { Messages } from "@/lib/i18n/messages";
 
 // 뉴스레터: 매일 아침 크롤 뒤 scripts/newsletter.mjs가 지난 24시간의 중요한 기사를 골라 요약한 호.
 // 구독은 로그인한 계정의 이메일로 (버튼 한 번). 해지는 확인 창을 한 번 거친다.
-// 지난 호를 누르면 메일로 보낸 모습 그대로 창에서 본다.
+// 지난 호를 누르면 창에서 읽는다 (내용은 메일과 같음).
 
 interface IssueItem {
   article_id: string;
@@ -215,40 +215,74 @@ function useModal(onClose: () => void) {
   }, []);
 }
 
-/** 메일로 보낸 모습 그대로 (scripts/newsletter.mjs의 emailHtml과 같은 구성) */
+/** 지난 호 읽기 창. 내용은 메일과 같고 디자인은 사이트(어두운 화면)에 맞춘다 */
 function IssueModal({ issue, onClose }: { issue: Issue; onClose: () => void }) {
   const m = useMessages();
   useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 px-4 py-10 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true" aria-label={issue.title}>
-      <div className="relative w-full max-w-[760px] rounded-2xl bg-[#f9fafb] p-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} aria-label={m.newsletter.close} className="absolute -top-3 -right-3 rounded-full bg-bg-card p-1.5 text-text-secondary shadow-lg hover:text-text-primary cursor-pointer">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-8 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true" aria-label={issue.title}>
+      <div
+        className="relative flex max-h-full w-full max-w-[800px] flex-col overflow-hidden rounded-3xl border border-border-strong bg-bg-sidebar shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          aria-label={m.newsletter.close}
+          autoFocus
+          className="absolute right-5 top-5 z-10 rounded-full border border-border-strong bg-bg-card/90 p-2 text-text-secondary hover:text-text-primary cursor-pointer"
+        >
           <X size={20} />
         </button>
-        <div className="rounded-xl bg-white p-9 font-sans text-[#111827]">
-          <div className="text-sm font-bold tracking-[0.15em] text-[#2563eb]">CURRENT · {issue.issue_date}</div>
-          <h2 className="mt-2 text-[28px] font-bold leading-snug">{issue.title}</h2>
-          <p className="mt-3 text-base leading-8 text-[#4b5563]">{issue.intro}</p>
-          {issue.items.map((it, n) => (
-            <div key={it.article_id} className="border-b border-[#e5e7eb] py-6 last:border-b-0">
-              <div className="text-sm text-[#6b7280]">
-                {n + 1} · {it.source}
-              </div>
-              <div className="mb-2.5 mt-1 text-xl font-bold leading-snug">{it.headline}</div>
-              <p className="text-base leading-8 text-[#374151]">{it.summary}</p>
-              <p className="mt-2 text-[15px] leading-7 text-[#2563eb]">→ {it.why}</p>
-              <div className="mt-3 text-sm">
-                <Link href={`/article/${it.article_id}`} className="text-[#2563eb] underline" onClick={onClose}>
-                  {m.newsletter.viewOnCurrent}
-                </Link>
-                <span className="text-[#9ca3af]"> · </span>
-                <a href={it.url} target="_blank" rel="noopener noreferrer" className="text-[#6b7280] underline">
-                  {m.newsletter.original}
-                </a>
-              </div>
-            </div>
-          ))}
-          <p className="pt-5 text-sm text-[#9ca3af]">
+
+        <div className="overflow-y-auto">
+          <header className="border-b border-border-subtle bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,0.28),transparent_60%),radial-gradient(ellipse_at_top_right,rgba(139,92,246,0.2),transparent_55%)] px-10 pb-9 pt-10">
+            <p className="flex items-center gap-2 pr-12 text-[14px] font-semibold text-primary-light">
+              <Mail size={17} />
+              {formatIssueDate(issue.issue_date, m)}
+            </p>
+            <h2 className="mt-4 font-heading text-[30px] font-bold leading-snug text-text-primary break-keep">{issue.title}</h2>
+            <p className="mt-4 text-[17px] leading-8 text-[#D4D4D8] break-keep">{issue.intro}</p>
+          </header>
+
+          <ol className="space-y-4 px-6 py-7">
+            {issue.items.map((it, n) => (
+              <li key={it.article_id} className="rounded-2xl border border-border-subtle bg-bg-card p-7">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 font-heading text-base font-bold text-primary-light">
+                    {n + 1}
+                  </span>
+                  <span className="text-[14px] text-text-secondary">{it.source}</span>
+                </div>
+                <h3 className="mt-4 font-heading text-[21px] font-bold leading-snug text-text-primary break-keep">{it.headline}</h3>
+                <p className="mt-3 text-[16px] leading-[28px] text-[#D4D4D8] break-keep">{it.summary}</p>
+                {it.why && (
+                  <p className="mt-5 flex gap-3 rounded-xl border border-primary/25 bg-primary/10 px-5 py-4 text-[15px] leading-7 text-[#BFDBFE] break-keep">
+                    <Lightbulb size={19} className="mt-1 shrink-0 text-primary-light" aria-hidden />
+                    <span>{it.why}</span>
+                  </p>
+                )}
+                <div className="mt-5 flex items-center gap-5 text-[15px]">
+                  <Link
+                    href={`/article/${it.article_id}`}
+                    onClick={onClose}
+                    className="flex items-center gap-1.5 font-semibold text-primary-light hover:underline"
+                  >
+                    {m.newsletter.viewOnCurrent} <ArrowRight size={16} />
+                  </Link>
+                  <a
+                    href={it.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 text-text-secondary hover:text-text-primary"
+                  >
+                    {m.newsletter.original} <ExternalLink size={15} />
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <p className="px-10 pb-8 text-center text-[13px] text-text-secondary">
             {issue.sent_at ? m.newsletter.sent : m.newsletter.notSent}
           </p>
         </div>
