@@ -106,21 +106,6 @@ export default function NewsHome() {
 
   return (
     <div className="space-y-6">
-      {/* ── 내 AI 사용 진단 입구 ── */}
-      <Link
-        href="/diagnosis"
-        className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/20 to-violet-600/15 px-5 py-4 transition-colors hover:border-primary"
-      >
-        <span>
-          <span className="block font-heading text-lg font-bold text-text-primary">🧭 {m.diagnosis.bannerTitle}</span>
-          <span className="block text-sm text-text-secondary">{m.diagnosis.bannerBody}</span>
-        </span>
-        <span className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">
-          {m.diagnosis.bannerButton}
-          <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-        </span>
-      </Link>
-
       {/* ── Hot ── */}
       <HotSection />
 

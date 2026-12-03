@@ -1,11 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { ArrowRight, Check, FlaskConical, RotateCcw, Share2, TriangleAlert } from "lucide-react";
 import { useShare } from "@/lib/hooks/useShare";
 import { useToast } from "@/lib/hooks/useToast";
 import { useMessages } from "@/lib/i18n/LocaleProvider";
-import { setComparePrefill } from "@/lib/compare-prefill";
 import type { Diagnosis } from "@/modules/diagnosis/types";
 
 const percent = (n: number, total: number) => Math.round((n / total) * 100);
@@ -13,31 +11,27 @@ const percent = (n: number, total: number) => Math.round((n / total) * 100);
 export default function DiagnosisResult({
   data,
   questions,
+  onCompare,
   onRestart,
 }: {
   data: Diagnosis;
   questions: string[];
+  onCompare: (question: string) => void;
   onRestart: () => void;
 }) {
   const m = useMessages();
   const t = m.diagnosis;
-  const router = useRouter();
   const { showToast } = useToast();
   const { share } = useShare({ onSuccess: () => showToast(m.article.linkCopied, "success") });
   const type = t.types[data.type];
 
-  function compare(index: number) {
-    setComparePrefill(questions[index]);
-    router.push("/?view=compare");
-  }
-
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-8">
+    <div className="space-y-5">
       {/* 유형 */}
-      <section className="rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/20 via-bg-card to-violet-600/20 p-7 text-center md:p-9">
+      <section className="rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/20 via-white/[0.03] to-violet-600/20 p-7 text-center md:p-9">
         <p className="text-sm text-text-secondary">{t.youAre}</p>
         <p className="mt-3 text-5xl">{type.emoji}</p>
-        <h1 className="mt-3 font-heading text-3xl font-bold text-text-primary">{type.name}</h1>
+        <h2 className="mt-3 font-heading text-3xl font-bold text-text-primary">{type.name}</h2>
         <p className="mt-2 text-base text-text-secondary">{type.desc}</p>
         {data.summary && <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-text-primary">{data.summary}</p>}
         <div className="mx-auto mt-6 max-w-md space-y-4">
@@ -48,7 +42,7 @@ export default function DiagnosisResult({
       </section>
 
       {/* 비교로 이어가기 */}
-      <section className="rounded-2xl border border-primary/40 bg-bg-card p-5 md:p-6">
+      <section className="rounded-3xl border border-primary/40 bg-white/[0.03] p-6 backdrop-blur-xl">
         <h2 className="flex items-center gap-2 font-heading text-xl font-bold text-text-primary">
           <FlaskConical size={19} className="text-primary-light" /> {t.compareTitle}
         </h2>
@@ -57,8 +51,8 @@ export default function DiagnosisResult({
           {data.compare.map((c) => (
             <li key={c.index}>
               <button
-                onClick={() => compare(c.index)}
-                className="group flex w-full items-center gap-4 rounded-xl border border-border-subtle bg-bg-page/50 p-4 text-left hover:border-primary cursor-pointer transition-colors"
+                onClick={() => onCompare(questions[c.index])}
+                className="group flex w-full items-center gap-4 rounded-xl border border-white/10 bg-black/30 p-4 text-left hover:border-primary cursor-pointer transition-colors"
               >
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 break-words text-base font-medium text-text-primary">{questions[c.index]}</span>
@@ -77,7 +71,7 @@ export default function DiagnosisResult({
 
       <div className="grid gap-5 md:grid-cols-2">
         {/* 분야 */}
-        <section className="rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
           <h2 className="font-heading text-lg font-bold text-text-primary">{t.categoriesTitle}</h2>
           <ul className="mt-4 space-y-3">
             {data.categories.map((c) => (
@@ -86,7 +80,7 @@ export default function DiagnosisResult({
                   <span className="text-text-primary">{t.categories[c.key]}</span>
                   <span className="tabular-nums text-text-tertiary">{t.countPercent(c.count, percent(c.count, data.total))}</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-bg-surface">
+                <div className="h-1.5 rounded-full bg-white/10">
                   <div className="h-full rounded-full bg-primary" style={{ width: `${percent(c.count, data.total)}%` }} />
                 </div>
               </li>
@@ -95,7 +89,7 @@ export default function DiagnosisResult({
         </section>
 
         {/* 습관 */}
-        <section className="rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
           <h2 className="font-heading text-lg font-bold text-text-primary">{t.habitsTitle}</h2>
           <ul className="mt-4 space-y-4">
             {data.strength && (
@@ -125,7 +119,7 @@ export default function DiagnosisResult({
 
       {/* 개선 */}
       {data.improvement && (
-        <section className="rounded-2xl border border-border-subtle bg-bg-card p-5">
+        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
           <h2 className="font-heading text-lg font-bold text-text-primary">{t.improveTitle}</h2>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <Quote label={t.before} text={questions[data.improvement.index]} />
@@ -138,13 +132,13 @@ export default function DiagnosisResult({
       <div className="flex flex-wrap justify-center gap-3">
         <button
           onClick={() => share(t.shareTitle(type.name), `${window.location.origin}/diagnosis?type=${data.type}`)}
-          className="flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-white hover:bg-primary-dark cursor-pointer"
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-violet-500 px-6 py-3 text-base font-semibold text-white shadow-[0_0_30px_-5px] shadow-primary/60 cursor-pointer"
         >
           <Share2 size={16} /> {t.share}
         </button>
         <button
           onClick={onRestart}
-          className="flex items-center gap-2 rounded-xl border border-border-strong px-5 py-3 text-base text-text-secondary hover:text-text-primary cursor-pointer"
+          className="flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-base text-text-secondary hover:text-text-primary cursor-pointer"
         >
           <RotateCcw size={16} /> {t.restart}
         </button>
@@ -170,7 +164,7 @@ function Axis({ left, right, value }: { left: string; right: string; value: numb
 
 function Quote({ label, text, highlight = false }: { label: string; text: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-xl border p-4 ${highlight ? "border-primary/40 bg-primary/10" : "border-border-subtle bg-bg-page/50"}`}>
+    <div className={`rounded-xl border p-4 ${highlight ? "border-primary/40 bg-primary/10" : "border-white/10 bg-black/30"}`}>
       <p className="mb-1.5 text-xs font-semibold text-text-tertiary">{label}</p>
       <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-text-primary">{text}</p>
     </div>

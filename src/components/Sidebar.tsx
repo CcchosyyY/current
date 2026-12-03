@@ -97,8 +97,8 @@ export default function Sidebar({
   // Models에서는 지금 화면에 보이는 묶음을 강조 (스크롤을 따라감)
   const modelsSection = useModelsSection();
   const activeCategory = pathname === "/models" && modelsSection ? modelsSection : urlCategory;
-  // 홈의 비교 화면(?view=compare)에서는 뉴스 카테고리가 쓸모없으니 사이드바를 접어 없앤다
-  const hiddenForCompare = pathname === "/" && searchParams.get("view") === "compare";
+  // 홈의 서비스 화면(?view=compare·diagnosis)에서는 뉴스 카테고리가 쓸모없으니 사이드바를 접어 없앤다
+  const hiddenForCompare = pathname === "/" && ["compare", "diagnosis"].includes(searchParams.get("view") ?? "");
 
   // Models에선 스크롤할 때마다 ?category=가 바뀌므로(스크롤 감지) 기사 수 재조회 키에서 카테고리를 뺀다
   const articleCounts = useCategoryCounts(
