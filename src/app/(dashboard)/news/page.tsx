@@ -4,6 +4,7 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Newspaper, Search, X } from "lucide-react";
 import NewsCard from "@/components/NewsCard";
+import LastUpdated from "@/components/LastUpdated";
 import { CATEGORIES } from "@/lib/constants";
 import { dbArticleToArticle, localizeArticle, type DBArticleRow } from "@/lib/transforms";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
@@ -75,13 +76,13 @@ function dayLabels(key: string, m: Messages) {
   return { label: date, date: "" };
 }
 
-// 그날의 대표 기사: Hot(이미지 있음) → Hot → 모델 기사(이미지 있음) → 이미지 있는 기사 → 가장 최근
+// 그날의 대표 기사: 이미지 있는 기사 우선 (Hot → 모델 기사 → 아무 기사), 하나도 없으면 Hot → 가장 최근
 function pickFeature(items: Article[]): Article {
   return (
     items.find((a) => a.hotType && a.imageUrl) ??
-    items.find((a) => a.hotType) ??
     items.find((a) => a.aiModel && a.imageUrl) ??
     items.find((a) => a.imageUrl) ??
+    items.find((a) => a.hotType) ??
     items[0]
   );
 }
@@ -225,6 +226,7 @@ function NewsContent() {
           {m.news.title}
           {catLabel && <span className="text-lg font-semibold text-text-secondary">· {catLabel}</span>}
           <span className="text-sm font-medium tabular-nums text-text-tertiary">{loading && page === 1 ? "" : total}</span>
+          <LastUpdated className="text-xs font-normal" />
         </h1>
 
         <div className="flex flex-wrap items-center gap-2">

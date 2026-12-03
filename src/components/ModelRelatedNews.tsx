@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import ArticleImage from "@/components/ArticleImage";
 import { ArrowRight } from "lucide-react";
 import { dbArticleToArticle, localizeArticle } from "@/lib/transforms";
 import { useLocale, useTimeAgo } from "@/lib/i18n/LocaleProvider";
@@ -99,28 +99,25 @@ export default function ModelRelatedNews({
 }
 
 function Thumb({ article, accent }: { article: Article; accent: string }) {
-  if (article.imageUrl) {
-    return (
-      <div className="relative w-12 h-12 shrink-0 overflow-hidden rounded-lg bg-bg-surface">
-        <Image
-          src={article.imageUrl}
-          alt=""
-          fill
-          sizes="48px"
-          className="object-cover"
-        />
-      </div>
-    );
-  }
   // No usable image → brand-tinted initials placeholder.
   const initials = (article.source || article.title).slice(0, 2).toUpperCase();
-  return (
+  const placeholder = (
     <div
       className="flex w-12 h-12 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold"
       style={{ backgroundColor: `${accent}24`, color: accent }}
     >
       {initials}
     </div>
+  );
+  return (
+    <ArticleImage
+      src={article.imageUrl}
+      alt=""
+      sizes="48px"
+      className="object-cover"
+      wrapperClassName="relative w-12 h-12 shrink-0 overflow-hidden rounded-lg bg-bg-surface"
+      fallback={placeholder}
+    />
   );
 }
 

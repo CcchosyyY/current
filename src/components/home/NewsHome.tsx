@@ -10,6 +10,7 @@ import { modelsByUsers } from "@/lib/popular-models";
 import ModelCard from "@/components/ModelCard";
 import { useArticles } from "@/lib/hooks/useArticles";
 import ArticleLogo from "@/components/ArticleLogo";
+import LastUpdated from "@/components/LastUpdated";
 import HotSection, { HotBadge } from "@/components/HotSection";
 import { useLocale, useTimeAgo } from "@/lib/i18n/LocaleProvider";
 
@@ -115,6 +116,7 @@ export default function NewsHome() {
             <h2 className="text-lg font-bold text-text-primary font-heading tracking-tight">
               {m.home.todaysNews}
             </h2>
+            <LastUpdated className="text-xs" />
             <button
               onClick={() => setNewsOpen(!newsOpen)}
               aria-expanded={newsOpen}
