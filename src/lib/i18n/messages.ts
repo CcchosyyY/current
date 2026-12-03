@@ -705,7 +705,7 @@ const en: Messages = {
     original: "Original",
     sent: "This issue was emailed to subscribers.",
     notSent: "This issue hasn't been emailed yet (site only).",
-    koreanOnly: "Newsletter issues are written in Korean.",
+    koreanOnly: "Some issues are only available in Korean.",
     confirmTitle: "Unsubscribe?",
     confirmBody: "You won't receive newsletter emails from tomorrow. You can subscribe again anytime.",
     no: "No",

@@ -6,7 +6,7 @@ export async function GET() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("newsletter_issues")
-    .select("id, issue_date, title, intro, items, sent_at")
+    .select("id, issue_date, title, intro, items, en, sent_at")
     .order("issue_date", { ascending: false })
     .limit(60);
   if (error) return NextResponse.json({ error: "Failed to fetch issues" }, { status: 500 });

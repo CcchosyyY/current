@@ -15,15 +15,29 @@ interface ArticleImageProps {
   fallback?: ReactNode;
 }
 
-/** 기사 사진. 깨진 이미지 아이콘 대신 fallback을 보여준다 */
+/**
+ * 기사 사진. 이미지 최적화 서버가 원본을 못 받으면(TechCrunch가 403을 주는 경우 등) 브라우저가 원본을 직접 받고,
+ * 그것도 안 되면 깨진 이미지 아이콘 대신 fallback을 보여준다
+ */
 export default function ArticleImage({ src, alt, sizes, className, priority, wrapperClassName, fallback = null }: ArticleImageProps) {
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const ok = src !== null && src !== failedSrc;
+  const [failed, setFailed] = useState<{ src: string; times: number } | null>(null);
+  const failures = failed && failed.src === src ? failed.times : 0;
+  const ok = src !== null && failures < 2;
   if (!ok && !fallback) return null;
   return (
     <div className={wrapperClassName}>
       {ok ? (
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={className} onError={() => setFailedSrc(src)} />
+        <Image
+          key={failures}
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes}
+          priority={priority}
+          unoptimized={failures > 0}
+          className={className}
+          onError={() => setFailed({ src, times: failures + 1 })}
+        />
       ) : (
         fallback
       )}

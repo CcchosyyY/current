@@ -7,7 +7,7 @@ import { BellOff, BellRing, Check, Loader2, Mail, X } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useToast } from "@/lib/hooks/useToast";
 import { createClient } from "@/lib/supabase/client";
-import { useMessages } from "@/lib/i18n/LocaleProvider";
+import { useLocale, useMessages } from "@/lib/i18n/LocaleProvider";
 import type { Messages } from "@/lib/i18n/messages";
 
 // 뉴스레터: 매일 아침 크롤 뒤 scripts/newsletter.mjs가 지난 24시간의 중요한 기사를 골라 요약한 호.
@@ -30,6 +30,14 @@ interface Issue {
   intro: string;
   items: IssueItem[];
   sent_at: string | null;
+  en: { title: string; intro: string; items: Pick<IssueItem, "headline" | "summary" | "why">[] } | null;
+}
+
+/** 영어 화면이면 영어판으로 (아직 없는 호는 한국어 그대로) */
+function localizeIssue(issue: Issue, locale: string): Issue {
+  const en = issue.en;
+  if (locale !== "en" || !en) return issue;
+  return { ...issue, title: en.title, intro: en.intro, items: issue.items.map((it, i) => ({ ...it, ...en.items[i] })) };
 }
 
 function formatIssueDate(d: string, m: Messages) {
@@ -38,12 +46,13 @@ function formatIssueDate(d: string, m: Messages) {
 }
 
 function NewsletterContent() {
-  const m = useMessages();
+  const { locale, m } = useLocale();
   const { user, isLoading: authLoading } = useAuth();
   const { showToast } = useToast();
   const searchParams = useSearchParams();
 
-  const [issues, setIssues] = useState<Issue[] | null>(null);
+  const [rawIssues, setIssues] = useState<Issue[] | null>(null);
+  const issues = rawIssues?.map((x) => localizeIssue(x, locale)) ?? null;
   const [open, setOpen] = useState<Issue | null>(null);
   const [subscribed, setSubscribed] = useState<boolean | null>(null); // null = 아직 모름
   const [busy, setBusy] = useState(false);
@@ -144,7 +153,7 @@ function NewsletterContent() {
           {m.newsletter.intro}
           {!user && !authLoading && m.newsletter.loginNeeded}
           {user?.email && subscribed && <span className="text-text-tertiary">{m.newsletter.receivingAt(user.email)}</span>}
-          {m.newsletter.koreanOnly && <span className="block text-sm text-text-tertiary">{m.newsletter.koreanOnly}</span>}
+          {m.newsletter.koreanOnly && rawIssues?.some((x) => !x.en) && <span className="block text-sm text-text-tertiary">{m.newsletter.koreanOnly}</span>}
         </p>
       </div>
 
@@ -166,7 +175,7 @@ function NewsletterContent() {
             {issues.map((issue) => (
               <button
                 key={issue.id}
-                onClick={() => setOpen(issue)}
+                onClick={() => setOpen(rawIssues?.find((x) => x.id === issue.id) ?? null)}
                 className="group flex w-full items-start gap-4 rounded-2xl border border-border-subtle bg-bg-card px-7 py-5 text-left transition-colors hover:border-border-strong cursor-pointer"
               >
                 <Mail size={22} className="mt-0.5 shrink-0 text-primary" />
@@ -186,7 +195,7 @@ function NewsletterContent() {
         )}
       </section>
 
-      {open && <IssueModal issue={open} onClose={() => setOpen(null)} />}
+      {open && <IssueModal issue={localizeIssue(open, locale)} onClose={() => setOpen(null)} />}
       {confirming && (
         <ConfirmModal
           busy={busy}

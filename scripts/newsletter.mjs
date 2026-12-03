@@ -17,6 +17,7 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { translateIssue } from "./lib/newsletter-en.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -130,6 +131,17 @@ async function main() {
     article_count: articles.length,
     model: MODEL,
   };
+
+  // 영어판 — 실패해도 한국어 호는 나간다 (나중에 scripts/newsletter-en.mjs로 채운다)
+  if (!DRY) {
+    try {
+      const { default: Anthropic } = await import("@anthropic-ai/sdk");
+      issue.en = await translateIssue(new Anthropic({ apiKey: ANTHROPIC_KEY, maxRetries: 4 }), issue);
+    } catch (err) {
+      issue.en = null;
+      console.warn(`English edition failed: ${err.message}`);
+    }
+  }
 
   console.log(`\n📰 ${issue.title}\n${issue.intro}\n`);
   items.forEach((it, n) => console.log(`${n + 1}. ${it.headline}\n   ${it.summary}\n   → ${it.why}\n   (${it.source})`));
