@@ -45,7 +45,7 @@ export default function HomeSlider() {
 
   return (
     // 대시보드 main의 여백을 상쇄하고 헤더(48px) 아래를 꽉 채운다. 패널마다 자기 스크롤.
-    <div className="relative -mx-6 -my-4 md:-mx-10 md:-my-6 lg:-mx-[130px] lg:-my-8 h-[calc(100vh-48px)] overflow-hidden">
+    <div className="relative -mx-6 -my-4 md:-mx-10 md:-my-6 lg:-mx-[130px] lg:-my-8 h-[calc(100vh-84px)] lg:h-[calc(100vh-48px)] overflow-hidden">
       <motion.div
         className="flex h-full w-[200%]"
         initial={false}
